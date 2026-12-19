@@ -24,8 +24,6 @@ export type VideoResolution = 'original' | '1080p' | '720p' | '480p' | '360p';
 
 export type VideoFps = 'original' | 60 | 30 | 24 | 15;
 
-export type VideoCrfPreset = 18 | 23 | 28 | 34;
-
 export type AudioFormat = 'mp3' | 'm4a' | 'wav' | 'ogg' | 'flac';
 
 export type AudioBitrate = 320 | 256 | 192 | 128 | 64;

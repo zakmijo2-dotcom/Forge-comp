@@ -128,19 +128,6 @@ async function fetchAssetBlobUrlWithCache(
   }
 }
 
-export async function isFfmpegCachedOffline(): Promise<boolean> {
-  if (typeof caches === 'undefined' || typeof caches.open !== 'function') {
-    return false;
-  }
-  try {
-    const cache = await caches.open(FFMPEG_CACHE_NAME);
-    const keys = await cache.keys();
-    return keys.length >= 2;
-  } catch {
-    return false;
-  }
-}
-
 export async function getLoadedFfmpeg(
   onLog?: (msg: string) => void
 ): Promise<FFmpeg> {

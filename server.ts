@@ -492,10 +492,12 @@ export function createBridgeApp(options: BridgeServerOptions = {}) {
   const ffmpegPath = options.ffmpegPath || process.env.FFMPEG_PATH || 'ffmpeg';
   const expectedApiKey =
     options.apiKey !== undefined ? options.apiKey : process.env.BRIDGE_API_KEY || '';
+  const envMaxUploadSize = Number(process.env.MAX_UPLOAD_SIZE);
   const maxUploadSize =
-    options.maxUploadSize ||
-    Number(process.env.MAX_UPLOAD_SIZE) ||
-    500 * 1024 * 1024; // 500 MB default
+    (options.maxUploadSize && options.maxUploadSize > 0 ? options.maxUploadSize : undefined) ||
+    (Number.isFinite(envMaxUploadSize) && envMaxUploadSize > 0
+      ? envMaxUploadSize
+      : 500 * 1024 * 1024); // 500 MB default
   const processTimeoutMs = options.processTimeoutMs || 120_000;
   const tempRootDir = options.tempRootDir || os.tmpdir();
 
@@ -520,7 +522,11 @@ export function createBridgeApp(options: BridgeServerOptions = {}) {
     }
     const authHeader = String(req.headers.authorization || '');
     const expectedHeader = `Bearer ${expectedApiKey}`;
-    if (authHeader !== expectedHeader) {
+    const authBuf = Buffer.from(authHeader);
+    const expectedBuf = Buffer.from(expectedHeader);
+    const authorized =
+      authBuf.length === expectedBuf.length && crypto.timingSafeEqual(authBuf, expectedBuf);
+    if (!authorized) {
       res.status(401).json({ error: 'Unauthorized: invalid or missing Bearer token.' });
       return;
     }

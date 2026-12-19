@@ -125,7 +125,7 @@ export function selectPrimaryEngine(
 }
 
 export async function extractMediaMetadata(
-  file: File,
+  _file: File,
   kind: MediaKind,
   objectUrl: string
 ): Promise<{ metadata: MediaMetadata; thumbnailUrl?: string }> {
